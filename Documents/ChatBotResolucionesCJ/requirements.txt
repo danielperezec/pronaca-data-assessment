@@ -1,0 +1,35 @@
+# Scraping
+requests==2.32.3
+beautifulsoup4==4.12.3
+lxml==5.2.2
+
+# PDF texto nativo
+pdfminer.six==20231228
+
+# OCR para PDFs escaneados
+surya-ocr==0.6.3
+pdf2image==1.17.0
+
+# Embeddings
+sentence-transformers==3.0.1
+
+# Vector DB
+chromadb==0.5.3
+
+# LLM y RAG
+langchain==0.2.6
+langchain-anthropic==0.1.22
+langchain-community==0.2.6
+langchain-chroma==0.1.2
+langchain-text-splitters==0.2.2
+anthropic==0.30.1
+
+# UI
+chainlit==1.1.402
+
+# Scheduler
+APScheduler==3.10.4
+
+# Utils
+python-dotenv==1.0.1
+tqdm==4.66.4
