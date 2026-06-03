@@ -132,6 +132,12 @@ def main() -> None:
             meta["texto_disponible"] = True
             meta["ocr_procesado"] = used_ocr
             meta["texto_path"] = str(text_path)
+            # Borrar el PDF original para ahorrar espacio (la URL está en el índice)
+            try:
+                pdf_path.unlink()
+                logger.info("PDF borrado para ahorrar espacio: %s", pdf_path.name)
+            except OSError as exc:
+                logger.warning("No se pudo borrar %s: %s", pdf_path.name, exc)
         else:
             meta["ocr_error"] = True
 
