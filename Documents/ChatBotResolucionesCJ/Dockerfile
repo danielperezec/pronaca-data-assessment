@@ -2,6 +2,9 @@ FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Forzar HTTPS en repositorios apt (resuelve bloqueos de HTTP en algunos entornos)
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list
+
 # Dependencias del sistema para Python, pdfminer, surya-ocr y pdf2image
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.11 \
