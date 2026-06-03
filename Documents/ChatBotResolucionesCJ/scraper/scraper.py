@@ -86,13 +86,29 @@ def _parse_resolutions(year_url: str) -> list[dict]:
         href = a["href"]
         if "/resources/pdf/resoluciones/" in href:
             url_pdf = urljoin(BASE_URL, href)
-            parent_text = ""
-            parent = a.find_parent()
-            if parent:
-                parent_text = parent.get_text(separator=" ", strip=True)
+            titulo = ""
+            # Walk up the DOM (max 3 levels) until we find a block
+            # containing "Resolución" or a <strong> tag with meaningful text
+            node = a
+            for _ in range(3):
+                node = node.find_parent()
+                if node is None:
+                    break
+                block_text = node.get_text(separator=" ", strip=True)
+                # Skip blocks that are just the anchor text itself
+                if block_text in ("Ver Documento", ""):
+                    continue
+                # Prefer blocks that mention "Resolución" or have a <strong>
+                if node.find("strong") or "Resolución" in block_text or "RESOLUCIÓN" in block_text:
+                    titulo = block_text
+                    break
+                # Accept any block longer than the anchor text
+                if len(block_text) > len("Ver Documento") + 5:
+                    titulo = block_text
+                    break
             results.append({
                 "url_pdf": url_pdf,
-                "titulo": parent_text[:300],
+                "titulo": titulo[:300],
             })
     return results
 
