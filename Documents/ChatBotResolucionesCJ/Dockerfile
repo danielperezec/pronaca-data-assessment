@@ -2,8 +2,11 @@ FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Forzar HTTPS en repositorios apt (resuelve bloqueos de HTTP en algunos entornos)
-RUN sed -i 's|http://|https://|g' /etc/apt/sources.list
+# Usar HTTPS y deshabilitar verificación de certificado para apt
+# (necesario cuando Docker Desktop intercepta TLS con su proxy interno)
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list && \
+    echo 'Acquire::https::Verify-Peer "false";' > /etc/apt/apt.conf.d/99insecure && \
+    echo 'Acquire::https::Verify-Host "false";' >> /etc/apt/apt.conf.d/99insecure
 
 # Dependencias del sistema para Python, pdfminer, surya-ocr y pdf2image
 RUN apt-get update && apt-get install -y --no-install-recommends \
