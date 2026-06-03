@@ -20,6 +20,25 @@ INDEX_PATH = DATA_DIR / "resoluciones_index.json"
 
 MIN_NATIVE_CHARS = 100  # Umbral: menos de esto → PDF escaneado
 
+_det_model = None
+_det_processor = None
+_rec_model = None
+_rec_processor = None
+
+
+def _get_ocr_models():
+    global _det_model, _det_processor, _rec_model, _rec_processor
+    if _det_model is None:
+        from surya.model.detection.model import load_model as load_det_model
+        from surya.model.detection.processor import load_processor as load_det_processor
+        from surya.model.recognition.model import load_model as load_rec_model
+        from surya.model.recognition.processor import load_processor as load_rec_processor
+        _det_model = load_det_model()
+        _det_processor = load_det_processor()
+        _rec_model = load_rec_model()
+        _rec_processor = load_rec_processor()
+    return _det_model, _det_processor, _rec_model, _rec_processor
+
 
 def _extract_native(pdf_path: Path) -> str:
     """Intenta extraer texto con pdfminer."""
@@ -36,17 +55,9 @@ def _extract_ocr(pdf_path: Path) -> str:
     try:
         import pdf2image
         from surya.ocr import run_ocr
-        from surya.model.detection.model import load_model as load_det_model
-        from surya.model.detection.processor import load_processor as load_det_processor
-        from surya.model.recognition.model import load_model as load_rec_model
-        from surya.model.recognition.processor import load_processor as load_rec_processor
 
         images = pdf2image.convert_from_path(str(pdf_path), dpi=200)
-
-        det_model = load_det_model()
-        det_processor = load_det_processor()
-        rec_model = load_rec_model()
-        rec_processor = load_rec_processor()
+        det_model, det_processor, rec_model, rec_processor = _get_ocr_models()
 
         langs = [["es"]] * len(images)
         results = run_ocr(

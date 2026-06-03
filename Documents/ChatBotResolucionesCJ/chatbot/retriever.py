@@ -42,13 +42,16 @@ def search(query: str, n_results: int = TOP_K) -> list[dict]:
     Busca chunks relevantes para la consulta.
     Retorna lista de dicts con 'text', 'score' (similitud coseno) y 'metadata'.
     """
+    collection = _get_collection()
+    if collection.count() == 0:
+        return []
+
     model = _get_embed_model()
     embedding = model.encode(query).tolist()
 
-    collection = _get_collection()
     results = collection.query(
         query_embeddings=[embedding],
-        n_results=min(n_results, max(collection.count(), 1)),
+        n_results=min(n_results, collection.count()),
         include=["documents", "metadatas", "distances"],
     )
 
@@ -60,7 +63,7 @@ def search(query: str, n_results: int = TOP_K) -> list[dict]:
     ):
         items.append({
             "text": doc,
-            "score": 1 - dist,  # distancia coseno → similitud
+            "score": 1 - dist,
             "metadata": meta,
         })
     return items

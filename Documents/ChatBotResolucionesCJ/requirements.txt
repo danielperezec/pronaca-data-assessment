@@ -17,10 +17,6 @@ sentence-transformers==3.0.1
 chromadb==0.5.3
 
 # LLM y RAG
-langchain==0.2.6
-langchain-anthropic==0.1.22
-langchain-community==0.2.6
-langchain-chroma==0.1.2
 langchain-text-splitters==0.2.2
 anthropic==0.30.1
 
