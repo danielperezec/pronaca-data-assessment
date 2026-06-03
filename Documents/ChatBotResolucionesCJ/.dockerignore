@@ -1,0 +1,10 @@
+.env
+data/chroma_db/
+data/pdfs/
+data/texts/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+docs/
+*.md
