@@ -18,7 +18,7 @@ chromadb==0.5.3
 
 # LLM y RAG
 langchain-text-splitters==0.2.2
-anthropic==0.30.1
+groq==0.9.0
 
 # UI
 chainlit==1.1.402

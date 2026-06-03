@@ -1,10 +1,10 @@
 """
-Cadena RAG: recupera chunks relevantes y genera respuesta con Claude.
+Cadena RAG: recupera chunks relevantes y genera respuesta con Groq (gratuito).
 """
-from anthropic import Anthropic
+from groq import Groq
 from chatbot.retriever import search
 
-CLAUDE_MODEL = "claude-sonnet-4-20250514"
+GROQ_MODEL = "llama-3.3-70b-versatile"
 MIN_SCORE = 0.3
 
 SYSTEM_PROMPT = (
@@ -25,13 +25,13 @@ NO_INFO_RESPONSE = (
     "https://www.funcionjudicial.gob.ec/resoluciones-pleno/"
 )
 
-_client: Anthropic | None = None
+_client: Groq | None = None
 
 
-def _get_client() -> Anthropic:
+def _get_client() -> Groq:
     global _client
     if _client is None:
-        _client = Anthropic()
+        _client = Groq()
     return _client
 
 
@@ -66,14 +66,16 @@ def ask(question: str) -> dict:
     )
 
     client = _get_client()
-    response = client.messages.create(
-        model=CLAUDE_MODEL,
+    response = client.chat.completions.create(
+        model=GROQ_MODEL,
         max_tokens=1024,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
     )
 
-    answer = response.content[0].text
+    answer = response.choices[0].message.content
     seen = set()
     sources = []
     for chunk in chunks:
