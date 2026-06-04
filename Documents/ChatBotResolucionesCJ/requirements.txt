@@ -10,6 +10,9 @@ pdfminer.six==20231228
 surya-ocr==0.6.3
 pdf2image==1.17.0
 
+# PyTorch — pinado a 2.4.1 (2.5+ tiene bug en ARM/Python 3.11 con torch._dynamo)
+torch==2.4.1
+
 # Embeddings
 sentence-transformers==3.0.1
 
