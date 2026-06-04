@@ -5,6 +5,7 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
     env_file:
       - .env
     command: chainlit run chatbot/app.py --host 0.0.0.0 --port 8000
@@ -14,9 +15,13 @@ services:
     build: .
     volumes:
       - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
     env_file:
       - .env
     command: python3 scheduler/scheduler.py
     restart: unless-stopped
     depends_on:
       - chatbot
+
+volumes:
+  hf_cache:

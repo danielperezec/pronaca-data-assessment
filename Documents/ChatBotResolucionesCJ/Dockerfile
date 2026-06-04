@@ -31,5 +31,5 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Pre-descarga el modelo de embeddings durante el build
-RUN python3 -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('paraphrase-multilingual-mpnet-base-v2')"
+# El modelo de embeddings se descarga automaticamente en el primer arranque
+# y queda cacheado en el volumen ~/.cache/huggingface
