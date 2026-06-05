@@ -111,16 +111,35 @@ def main() -> None:
         return
 
     index = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+
+    # Recuperar progreso de ejecuciones anteriores interrumpidas:
+    # si el archivo de texto ya existe pero el índice no lo sabe, marcarlo.
+    recovered = 0
+    for doc_id, meta in index.items():
+        if meta.get("texto_disponible"):
+            continue
+        year = meta["año"]
+        pdf_path = Path(meta["path_local"])
+        text_path = TEXT_DIR / year / (pdf_path.stem + ".txt")
+        if text_path.exists():
+            meta["texto_disponible"] = True
+            meta["texto_path"] = str(text_path)
+            recovered += 1
+
+    if recovered:
+        logger.info("Recuperados %d textos de ejecución anterior.", recovered)
+        INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+
     updated = 0
+    SAVE_EVERY = 50  # Guardar índice cada 50 PDFs procesados
 
     for doc_id, meta in index.items():
         if meta.get("texto_disponible"):
-            continue  # Ya procesado
+            continue
 
         pdf_path = Path(meta["path_local"])
         if not pdf_path.exists():
-            logger.warning("PDF no encontrado: %s", pdf_path)
-            continue
+            continue  # PDF ya borrado o no descargado
 
         year = meta["año"]
         filename = pdf_path.stem + ".txt"
@@ -132,7 +151,6 @@ def main() -> None:
             meta["texto_disponible"] = True
             meta["ocr_procesado"] = used_ocr
             meta["texto_path"] = str(text_path)
-            # Borrar el PDF original para ahorrar espacio (la URL está en el índice)
             try:
                 pdf_path.unlink()
                 logger.info("PDF borrado para ahorrar espacio: %s", pdf_path.name)
@@ -142,6 +160,11 @@ def main() -> None:
             meta["ocr_error"] = True
 
         updated += 1
+
+        # Guardar progreso periódicamente para sobrevivir interrupciones
+        if updated % SAVE_EVERY == 0:
+            INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+            logger.info("Progreso guardado: %d documentos procesados.", updated)
 
     INDEX_PATH.write_text(
         json.dumps(index, ensure_ascii=False, indent=2),
